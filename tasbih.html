@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tasbih al-Zahra Counter | تسبيحة الزهراء</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-soft: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --gold: #f59e0b;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 18px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .total-badge {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 14px;
+      text-align: right;
+      min-width: 88px;
+    }
+
+    .total-badge span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .total-badge strong {
+      font-size: 1.15rem;
+      color: var(--gold);
+    }
+
+    .stages {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .stage-pill {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .stage-pill.active {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    .stage-pill.done {
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .stage-pill .ar {
+      font-size: 1rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .stage-pill .en {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .stage-pill .num {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 4px;
+      display: block;
+      color: var(--text);
+    }
+
+    .tap-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 8px 0 20px;
+    }
+
+    .current-dhikr {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .current-dhikr .arabic-main {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.4;
+      display: block;
+    }
+
+    .current-dhikr .translit {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .tap-btn {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      border: 4px solid rgba(16, 185, 129, 0.35);
+      background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 16px 36px rgba(16, 185, 129, 0.32);
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
+      user-select: none;
+    }
+
+    .tap-btn:active {
+      transform: scale(0.95);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .tap-btn .count {
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .tap-btn .target {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-top: 6px;
+    }
+
+    .status-banner {
+      margin-top: 14px;
+      min-height: 22px;
+      font-size: 0.9rem;
+      color: var(--gold);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .progress-wrap {
+      background: var(--card-soft);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 0.2s ease;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="header">
+      <div class="title-group">
+        <h1>Tasbih al-Zahra</h1>
+        <p dir="rtl">تسبيحة الزهراء</p>
+      </div>
+      <div class="total-badge">
+        <span>Total</span>
+        <strong id="totalReadout">0 / 100</strong>
+      </div>
+    </div>
+
+    <div class="stages" id="stagesBar"></div>
+
+    <div class="tap-zone">
+      <div class="current-dhikr">
+        <span class="arabic-main" id="dhikrArabic" dir="rtl">الله أكبر</span>
+        <span class="translit" id="dhikrTranslit">Allah Akbar</span>
+      </div>
+
+      <button class="tap-btn" id="tapBtn" type="button" aria-label="Tap to count">
+        <span class="count" id="stageCount">0</span>
+        <span class="target" id="stageTarget">of 34</span>
+      </button>
+
+      <div class="status-banner" id="statusBanner"></div>
+    </div>
+
+    <div class="progress-wrap" aria-hidden="true">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-secondary" id="undoBtn" type="button">Undo Tap</button>
+      <button class="btn-secondary" id="resetBtn" type="button">Reset (0)</button>
+    </div>
+  </main>
+
+  <script>
+    const STAGES = [
+      { id: 0, arabic: "الله أكبر", translit: "Allah Akbar", target: 34 },
+      { id: 1, arabic: "الحمد لله", translit: "Alhamdulillah", target: 33 },
+      { id: 2, arabic: "سبحان الله", translit: "Subhanallah", target: 33 }
+    ];
+
+    const STORAGE_KEY = "tasbih_al_zahra_state_v1";
+
+    let state = loadState();
+
+    function defaultState() {
+      return {
+        stageIndex: 0,
+        counts: [0, 0, 0]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.counts) || parsed.counts.length !== 3) return defaultState();
+        return {
+          stageIndex: Math.min(Math.max(Number(parsed.stageIndex) || 0, 0), 2),
+          counts: [
+            Math.min(Math.max(Number(parsed.counts[0]) || 0, 0), 34),
+            Math.min(Math.max(Number(parsed.counts[1]) || 0, 0), 33),
+            Math.min(Math.max(Number(parsed.counts[2]) || 0, 0), 33)
+          ]
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function getTotal() {
+      return state.counts[0] + state.counts[1] + state.counts[2];
+    }
+
+    function selectStage(index) {
+      state.stageIndex = index;
+      saveState();
+      render("");
+    }
+
+    function tap() {
+      const idx = state.stageIndex;
+      const stage = STAGES[idx];
+      let note = "";
+
+      if (getTotal() >= 100) {
+        render("Completed 100. Tap Reset to start a new round.");
+        return;
+      }
+
+      if (state.counts[idx] < stage.target) {
+        state.counts[idx] += 1;
+      }
+
+      if (state.counts[idx] >= stage.target) {
+        const nextIncomplete = STAGES.findIndex((s, i) => state.counts[i] < s.target);
+        if (nextIncomplete !== -1) {
+          state.stageIndex = nextIncomplete;
+          note = `${stage.translit} complete — moved to ${STAGES[nextIncomplete].translit}`;
+        } else {
+          note = "Tasbih al-Zahra complete (100 / 100)";
+        }
+      }
+
+      saveState();
+      render(note);
+    }
+
+    function undoTap() {
+      const total = getTotal();
+      if (total === 0) return;
+
+      if (state.counts[state.stageIndex] > 0) {
+        state.counts[state.stageIndex] -= 1;
+      } else {
+        for (let i = STAGES.length - 1; i >= 0; i--) {
+          if (state.counts[i] > 0) {
+            state.counts[i] -= 1;
+            state.stageIndex = i;
+            break;
+          }
+        }
+      }
+
+      saveState();
+      render("Undid last tap");
+    }
+
+    function resetAll() {
+      state = defaultState();
+      saveState();
+      render("Reset to 0");
+    }
+
+    function render(note = "") {
+      const active = STAGES[state.stageIndex];
+      const total = getTotal();
+
+      document.getElementById("totalReadout").textContent = `${total} / 100`;
+      document.getElementById("dhikrArabic").textContent = active.arabic;
+      document.getElementById("dhikrTranslit").textContent = active.translit;
+      document.getElementById("stageCount").textContent = state.counts[state.stageIndex];
+      document.getElementById("stageTarget").textContent = `of ${active.target}`;
+      document.getElementById("progressBar").style.width = `${total}%`;
+      document.getElementById("statusBanner").textContent =
+        note || (total === 100 ? "Tasbih al-Zahra complete (100 / 100)" : "");
+
+      const stagesBar = document.getElementById("stagesBar");
+      stagesBar.innerHTML = "";
+
+      STAGES.forEach((stage, index) => {
+        const count = state.counts[index];
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "stage-pill";
+        if (index === state.stageIndex) pill.classList.add("active");
+        if (count >= stage.target) pill.classList.add("done");
+
+        pill.innerHTML = `
+          <span class="ar" dir="rtl">${stage.arabic}</span>
+          <span class="en">${stage.translit}</span>
+          <span class="num">${count} / ${stage.target}</span>
+        `;
+        pill.addEventListener("click", () => selectStage(index));
+        stagesBar.appendChild(pill);
+      });
+    }
+
+    document.getElementById("tapBtn").addEventListener("click", tap);
+    document.getElementById("undoBtn").addEventListener("click", undoTap);
+    document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "Enter") {
+        if (document.activeElement && document.activeElement.tagName === "BUTTON" && document.activeElement.id !== "tapBtn") {
+          return;
+        }
+        e.preventDefault();
+        tap();
+      }
+    });
+
+    render("");
+  </script>
+</body>
+</html>
